@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LTWYL Implementation Notes</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="doc-body">
+    <main class="doc-page">
+      <nav class="doc-topbar">
+        <a href="/">Practice</a>
+        <a href="/readme.html">Readme</a>
+        <a href="/syntax.html">Syntax Trees</a>
+        <a href="/tutor-setup.html">Tutor Setup</a>
+        <a href="/references.html">References</a>
+      </nav>
+
+      <header class="doc-hero">
+        <div class="doc-brand">
+          <span class="logo-mark" aria-hidden="true"><span>LT</span></span>
+          <div>
+            <p class="meta">LTWYL</p>
+            <h1>Implementation Notes</h1>
+            <p class="tagline">Learn the way you like.</p>
+          </div>
+        </div>
+        <p>
+          This page documents how the current local-first app works so the system can be inspected,
+          reproduced, and extended without guessing.
+        </p>
+      </header>
+
+      <section class="doc-section">
+        <h2>Current Architecture</h2>
+        <p>
+          The app is a Python standard-library backend that serves a browser IDE and JSON APIs.
+          It stores local user state in SQLite and runs submitted code in Docker. The frontend is
+          plain HTML, CSS, and JavaScript. Syntax tutorials and the tutor UI are served as local
+          static pages with small backend APIs for model settings and model calls.
+        </p>
+        <pre>CLI/browser
+  -> stdlib HTTP API
+  -> task loader + built-in library
+  -> runner + adaptive service
+  -> SQLite model-output tables
+
+Syntax page
+  -> authored syntax tutorial data
+  -> tutor prompt builder
+  -> local/OpenRouter chat endpoint</pre>
+      </section>
+
+      <section class="doc-section">
+        <h2>Local Startup</h2>
+        <pre>cd C:\Users\boseb\OneDrive\Documents\LTWYL
+python -m ltwyl.cli serve --open</pre>
+        <p>
+          The server defaults to <code>http://127.0.0.1:8765</code>. Docker Desktop or Docker
+          Engine must be running before submissions are executed.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Task Sources</h2>
+        <ul>
+          <li>Authored JSON tasks live under <code>tasks/</code>, but are disabled by default and kept as development fixtures.</li>
+          <li>The deterministic built-in template library is generated in memory by <code>ltwyl/library/generated.py</code>, but is disabled by default and kept as an adaptive-system test fixture.</li>
+          <li>Downloaded MBPP and Exercism Python sources are normalized at runtime when present under <code>datasets/</code>.</li>
+          <li>Exercism C++ is downloaded and cataloged, but not yet normalized into runnable tasks because it needs a CMake/Catch2-compatible runner adapter.</li>
+          <li>The default server library includes normalized external Python tasks only: MBPP and Exercism Python.</li>
+          <li>Hidden tasks are loaded and available to the recommender, but normal task lists show only visible diagnostic tasks.</li>
+        </ul>
+        <pre>python -m ltwyl.cli library stats
+python -m ltwyl.cli tasks list
+python -m ltwyl.cli tasks list --all</pre>
+      </section>
+
+      <section class="doc-section">
+        <h2>Task Schema</h2>
+        <p>
+          Old task JSON still works. The loader fills missing advanced fields from defaults so
+          imported or generated tasks can share the same runtime shape.
+        </p>
+        <pre>{
+  "id": "python.easy.hello_function",
+  "language": "python",
+  "difficulty": "easy",
+  "difficulty_level": 2,
+  "difficulty_confidence": 0.7,
+  "concepts": ["functions", "strings"],
+  "syntax_targets": ["function_def", "return", "f_string"],
+  "visibility": "diagnostic_candidate",
+  "source": {"name": "local_json"},
+  "instructions": [],
+  "hints": []
+}</pre>
+      </section>
+
+      <section class="doc-section">
+        <h2>Modular Components</h2>
+        <p>
+          Adaptive behavior is routed through a registry. The API and UI call the registry-backed
+          services rather than concrete models directly.
+        </p>
+        <pre>ContentImporter -> TaskNormalizer -> TaskValidator -> DifficultyModel -> Library Task
+Submission -> Runner -> SyntaxAnalyzer -> SkillModel -> RecommendationPolicy</pre>
+        <table>
+          <thead>
+            <tr><th>Component</th><th>Default implementation</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Importer</td><td>local_json_task_importer_v1</td><td>Finds local JSON tasks.</td></tr>
+            <tr><td>Normalizer</td><td>json_task_normalizer_v1</td><td>Maps raw items to task objects.</td></tr>
+            <tr><td>Validator</td><td>basic_task_validator_v1</td><td>Checks required task fields.</td></tr>
+            <tr><td>Difficulty</td><td>hybrid_static_v1</td><td>Assigns 1-10 inherent difficulty estimates.</td></tr>
+            <tr><td>Skill</td><td>weighted_mastery_v1</td><td>Updates user concept mastery.</td></tr>
+            <tr><td>Recommender</td><td>weak_skill_gain_v1</td><td>Ranks next tasks.</td></tr>
+            <tr><td>Syntax</td><td>python_ast_v1, cpp_tokens_v1</td><td>Records observed syntax.</td></tr>
+            <tr><td>Tutorials</td><td>static_tutorial_provider_v1</td><td>Provides local concept notes.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Runners</h2>
+        <ul>
+          <li>Python submissions run in <code>python:3.12-slim</code>.</li>
+          <li>C++ submissions run in <code>gcc:14</code>.</li>
+          <li>Containers run with no network, limited CPU/memory, a mounted temporary workspace, and timeouts.</li>
+          <li>Python tests use an offline pytest-style harness that discovers <code>test_*</code> functions and normal <code>assert</code>s.</li>
+          <li>C++ tests compile the solution and assert-based harness together with <code>g++ -std=c++20</code>.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>SQLite Tables</h2>
+        <p>The database lives at <code>.ltwyl/ltwyl.sqlite3</code> unless <code>LTWYL_DATA_DIR</code> or <code>LTWYL_DB</code> is set.</p>
+        <table>
+          <thead>
+            <tr><th>Table</th><th>Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>users</td><td>Local user profiles.</td></tr>
+            <tr><td>task_state</td><td>Per-user task visibility and completion.</td></tr>
+            <tr><td>attempts</td><td>Submission outcomes and runner output.</td></tr>
+            <tr><td>mastery</td><td>Legacy topic progress summary.</td></tr>
+            <tr><td>difficulty_estimates</td><td>Versioned inherent difficulty outputs.</td></tr>
+            <tr><td>skill_state</td><td>Versioned per-concept learner state.</td></tr>
+            <tr><td>syntax_observations</td><td>Observed syntax from all submissions.</td></tr>
+            <tr><td>recommendations</td><td>Versioned recommendation scores and reasons.</td></tr>
+            <tr><td>generated_tasks</td><td>Current planned-generation records after completions.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Syntax Tutorial Pages</h2>
+        <p>
+          The syntax learning UI is currently implemented as static frontend assets rather than
+          database-backed curriculum records. The hierarchy lives in <code>web/syntax.js</code>,
+          while authored tutorial text and examples live in <code>web/syntax-tutorials.js</code>.
+        </p>
+        <table>
+          <thead>
+            <tr><th>File</th><th>Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>web/syntax.html</code></td><td>Clickable Python/C++ syntax tree page, tutor panel, practice panel, and setup summary.</td></tr>
+            <tr><td><code>web/syntax.js</code></td><td>Renders language/topic cards, practice prompts, tutor chat UI, model scanning UI, and localStorage chat history.</td></tr>
+            <tr><td><code>web/syntax-tutorials.js</code></td><td>Authored short tutorials and implementation examples for Python and C++ subtopics.</td></tr>
+            <tr><td><code>web/tutor-setup.html</code></td><td>Explains local endpoint setup, scan behavior, recommended local model software, and troubleshooting.</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Practice scratchpads are currently browser-only text areas. They do not yet run tests or
+          save progress. Tutor chat history is saved per syntax card in browser
+          <code>localStorage</code>, keyed by language, group, and concept.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Syntax Tutor And Local Models</h2>
+        <p>
+          The tutor is implemented as an editable-prompt chat flow. Opening <code>Ask Tutor</code>
+          pre-fills a prompt from the selected syntax card. The user can edit or clear it, then
+          click <code>Ask</code> to send that exact text to the selected LLM provider. Practice
+          problems also have an <code>Ask Tutor</code> button, but those prompts include a
+          no-solution guardrail and ask for hints about syntax, concepts, algorithms, and debugging.
+        </p>
+        <pre>Ask Tutor
+  -> prefill editable prompt from syntax card
+  -> user edits prompt
+  -> /api/tutor sends prompt_override to model
+  -> model response is appended to in-panel transcript
+  -> transcript auto-saves to localStorage for that card</pre>
+        <table>
+          <thead>
+            <tr><th>Endpoint</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>GET /api/tutor/config</code></td><td>Returns saved/default tutor endpoint and model settings without exposing saved keys.</td></tr>
+            <tr><td><code>POST /api/tutor/config</code></td><td>Saves local endpoint/model and OpenRouter key/model to <code>.ltwyl/tutor_settings.json</code>.</td></tr>
+            <tr><td><code>POST /api/tutor/scan</code></td><td>Probes common local <code>/v1/models</code> endpoints and returns discovered model ids.</td></tr>
+            <tr><td><code>POST /api/tutor</code></td><td>Builds tutor messages and calls the selected OpenAI-compatible backend.</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Local settings are loaded from environment defaults first, then overridden by
+          <code>.ltwyl/tutor_settings.json</code> when present. This file is ignored by git.
+          Scan Models checks common localhost ports only; it does not download models, install
+          software, or inspect the filesystem.
+        </p>
+        <p>
+          Practice-problem tutor history is also saved in browser <code>localStorage</code>, keyed
+          by task id. The backend adds a practice-problem system instruction that tells the model
+          not to provide exact final solutions or complete replacement code.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Difficulty And Recommendation</h2>
+        <p>
+          The current difficulty system is deterministic and heuristic. It is not yet trained from
+          external datasets. Built-in tasks are assigned a template-rubric level from 1-10, then
+          <code>hybrid_static_v1</code> can produce versioned estimates using source level, concept count,
+          syntax-target count, and hidden-test count.
+        </p>
+        <p>
+          The recommender ranks unseen tasks by weak concept coverage, syntax gain, difficulty match,
+          and variety. It returns score breakdowns so the UI can explain recommendations without
+          knowing the internals.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>How Difficulty Labels Are Tagged</h2>
+        <p>
+          Difficulty currently has two layers: a task's stored difficulty level and a versioned
+          model estimate. The stored level is the source-of-truth label used for display and initial
+          recommendation. The model estimate is stored separately so future models can be compared.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Task source</th><th>Current tagging method</th><th>Confidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Authored JSON tasks</td>
+              <td>If <code>difficulty_level</code> is missing, the loader maps <code>easy -> 2</code>, <code>medium -> 5</code>, and <code>hard -> 8</code>.</td>
+              <td>0.5 default, or 0.7 if explicitly provided. Disabled by default.</td>
+            </tr>
+            <tr>
+              <td>Built-in template library</td>
+              <td>The generator distributes tasks across levels <code>1-10</code> by template rubric and variant index.</td>
+              <td>0.82 default. Disabled by default.</td>
+            </tr>
+            <tr>
+              <td>Exercism Python practice</td>
+              <td>Uses the source <code>difficulty</code> value from the Exercism Python track <code>config.json</code>.</td>
+              <td>0.9 default because labels are source-provided.</td>
+            </tr>
+            <tr>
+              <td>MBPP</td>
+              <td>Uses a local heuristic over reference code length, loops, branches, imports, tests, and inferred concepts.</td>
+              <td>0.62 default because labels are inferred, not source-provided.</td>
+            </tr>
+            <tr>
+              <td>Future imported datasets</td>
+              <td>Planned: normalize source labels first, then apply static feature scoring and later user-outcome calibration.</td>
+              <td>Will depend on source label quality and model confidence.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The current model <code>hybrid_static_v1</code> estimates difficulty with these features:
+        </p>
+        <pre>estimated_level =
+  source_or_stored_level
+  + concept_load
+  + syntax_target_load
+  + hidden_test_load
+
+concept_load = min(2, max(0, concept_count - 2))
+syntax_target_load = min(2, max(0, syntax_target_count - 2))
+hidden_test_load = 1 when there is more than one hidden test block</pre>
+        <p>
+          The level is clamped to <code>1-10</code>. Every estimate is written to
+          <code>difficulty_estimates</code> with <code>model_name</code>, <code>model_version</code>,
+          confidence, and feature JSON.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>How Adaptive Behavior Works Now</h2>
+        <p>
+          Adaptive behavior is implemented after each submission and when recommendations are requested.
+          It is simple but fully wired through replaceable interfaces.
+        </p>
+        <pre>submission
+  -> Docker runner returns pass/fail
+  -> attempt is stored
+  -> syntax analyzer scans submitted code
+  -> skill model updates concept mastery
+  -> recommender ranks available and hidden tasks
+  -> UI shows Recommended Next and Syntax Library</pre>
+        <table>
+          <thead>
+            <tr><th>Signal</th><th>How it is used today</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Pass/fail</td><td>Updates legacy progress, completion state, and concept mastery.</td></tr>
+            <tr><td>Failure phase</td><td>Hidden-test failures receive a slightly larger mastery penalty than other failures.</td></tr>
+            <tr><td>Duration</td><td>Stored in attempt and skill features; not yet heavily weighted in recommendations.</td></tr>
+            <tr><td>Observed syntax</td><td>Recorded from all submissions, passed or failed, and shown in the syntax library.</td></tr>
+            <tr><td>Completed tasks</td><td>Excluded from recommendations.</td></tr>
+            <tr><td>Hidden library tasks</td><td>Kept out of the main task list, but available to the recommender.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Current Models</h2>
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Version</th><th>Implementation</th><th>Behavior</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>hybrid_static_v1</code></td>
+              <td>1.0</td>
+              <td><code>ltwyl/learning_models/difficulty.py</code></td>
+              <td>Computes inherent difficulty from stored/source level plus concept, syntax, and hidden-test load.</td>
+            </tr>
+            <tr>
+              <td><code>weighted_mastery_v1</code></td>
+              <td>1.0</td>
+              <td><code>ltwyl/learning_models/skill.py</code></td>
+              <td>Raises mastery by 0.18 on pass, lowers it by 0.08 on failure, and applies an extra 0.04 penalty for hidden-test failure.</td>
+            </tr>
+            <tr>
+              <td><code>weak_skill_gain_v1</code></td>
+              <td>1.0</td>
+              <td><code>ltwyl/recommendation/weak_skill.py</code></td>
+              <td>Ranks tasks by weak concept gain, syntax gain, difficulty match, and fresh-task variety.</td>
+            </tr>
+            <tr>
+              <td><code>python_ast_v1</code></td>
+              <td>1.0</td>
+              <td><code>ltwyl/analysis/python_ast.py</code></td>
+              <td>Uses Python <code>ast</code> to detect functions, returns, conditionals, loops, imports, f-strings, comprehensions, dictionaries, and common builtins.</td>
+            </tr>
+            <tr>
+              <td><code>cpp_tokens_v1</code></td>
+              <td>1.0</td>
+              <td><code>ltwyl/analysis/cpp_tokens.py</code></td>
+              <td>Uses deterministic regex/token detection for includes, vectors, strings, functions, returns, loops, conditionals, const references, and STL algorithms.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Recommendation Formula</h2>
+        <p>
+          The current recommender returns a ranked list with score breakdowns and reason codes.
+          The formula is intentionally transparent:
+        </p>
+        <pre>score =
+  0.55 * weak_skill_gain
+  + 0.20 * syntax_gain
+  + 0.15 * difficulty_match
+  + variety_bonus</pre>
+        <ul>
+          <li><code>weak_skill_gain</code>: average missing mastery for the task's concepts.</li>
+          <li><code>syntax_gain</code>: fraction of required syntax targets not yet successfully observed.</li>
+          <li><code>difficulty_match</code>: currently favors level 3 as a gentle default target before a true personal difficulty model exists.</li>
+          <li><code>variety_bonus</code>: adds 0.1 for tasks the user has not attempted.</li>
+        </ul>
+        <p>
+          Reason codes include <code>targets_weak_concepts</code>, <code>builds_new_syntax</code>,
+          <code>fresh_task</code>, and <code>steady_practice</code>.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>What Is Adaptive Versus Not Yet Adaptive</h2>
+        <table>
+          <thead>
+            <tr><th>Feature</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Recommendations from current user history</td><td>Implemented.</td></tr>
+            <tr><td>Syntax library from actual submissions</td><td>Implemented.</td></tr>
+            <tr><td>Per-concept mastery updates</td><td>Implemented with simple weighted model.</td></tr>
+            <tr><td>Hidden library tasks used by recommender</td><td>Implemented.</td></tr>
+            <tr><td>20-problem adaptive skill check</td><td>Planned, not implemented.</td></tr>
+            <tr><td>Personal effective difficulty per user/task</td><td>Planned, not implemented.</td></tr>
+            <tr><td>ML-trained inherent difficulty model</td><td>Planned, not implemented.</td></tr>
+            <tr><td>Elo/BKT/IRT calibration</td><td>Planned, not implemented.</td></tr>
+            <tr><td>Live AI task generation</td><td>Planned, not implemented.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Future Implementation Roadmap</h2>
+        <ol>
+          <li>Add a real 20-task adaptive skill-check session with explicit start, progress, and completion state.</li>
+          <li>Implement personal effective difficulty using inherent difficulty plus user concept gaps, syntax gaps, and recent performance.</li>
+          <li>Add importers for legally safe external datasets, starting with Exercism-style metadata and MBPP-style Python tasks.</li>
+          <li>Train a baseline difficulty model from labeled imported tasks and compare it against <code>hybrid_static_v1</code>.</li>
+          <li>Add Elo or BKT as an alternate registered skill model while keeping <code>weighted_mastery_v1</code> as a fallback.</li>
+          <li>Build a full syntax/concept review page with examples from the user's own code.</li>
+          <li>Add AI as another content importer that must pass normalization, validation, difficulty tagging, and attribution checks.</li>
+          <li>Generalize the task renderer and validator enough to support a non-coding learning domain.</li>
+        </ol>
+      </section>
+
+      <section class="doc-section">
+        <h2>Reproducibility Checklist</h2>
+        <pre>python -m unittest discover -s tests
+python -m compileall -q ltwyl
+python -m ltwyl.cli library stats
+python -m ltwyl.cli serve --open</pre>
+        <p>
+          To test a smaller library, set <code>LTWYL_BUILTIN_LIBRARY_SIZE</code> before starting the app.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

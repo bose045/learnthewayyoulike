@@ -1,0 +1,22 @@
+{
+  "id": "cpp.easy.sum_vector",
+  "title": "Sum a Vector",
+  "language": "cpp",
+  "difficulty": "easy",
+  "topics": ["vectors", "loops", "aggregation"],
+  "track": "general",
+  "prompt": "Implement sum_vector(values). Return the sum of all integers in the vector. Empty vectors should return 0.",
+  "entrypoint": "solution.cpp",
+  "starter_code": "#include <vector>\n\nint sum_vector(const std::vector<int>& values) {\n    return 0;\n}\n",
+  "visible_tests": [
+    "#include <cassert>\n#include <vector>\n\nint sum_vector(const std::vector<int>& values);\n\nint main() {\n    assert(sum_vector(std::vector<int>{1, 2, 3}) == 6);\n    return 0;\n}"
+  ],
+  "hidden_tests": [
+    "#include <cassert>\n#include <vector>\n\nint sum_vector(const std::vector<int>& values);\n\nint main() {\n    assert(sum_vector(std::vector<int>{}) == 0);\n    assert(sum_vector(std::vector<int>{-5, 2, 8}) == 5);\n    return 0;\n}"
+  ],
+  "unlocks": [],
+  "generation_tags": {
+    "concept": "iteration",
+    "next_difficulty": "medium"
+  }
+}

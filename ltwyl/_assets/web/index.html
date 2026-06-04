@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LTWYL</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="mobile-topbar" aria-label="Mobile navigation">
+        <div class="brand-lockup compact-brand">
+          <span class="logo-mark" aria-hidden="true"><span>LT</span></span>
+          <div>
+            <p class="meta">LTWYL</p>
+            <strong id="mobile-task-title">Practice</strong>
+          </div>
+        </div>
+        <div class="mobile-tabs" role="tablist" aria-label="Workspace views">
+          <button class="mobile-tab active" type="button" data-view="problems">Problems</button>
+          <button class="mobile-tab" type="button" data-view="code">Code</button>
+          <button class="mobile-tab" type="button" data-view="progress">Progress</button>
+        </div>
+      </header>
+
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="logo-mark" aria-hidden="true"><span>LT</span></span>
+          <div>
+            <h1>LTWYL</h1>
+            <p class="tagline">Learn the way you like.</p>
+            <p id="active-user">Loading...</p>
+          </div>
+        </div>
+        <nav class="doc-links" aria-label="Documentation">
+          <a href="/readme.html">Readme</a>
+          <a href="/syntax.html">Syntax Trees</a>
+          <a href="/tutor-setup.html">Tutor Setup</a>
+          <a href="/implementation.html">Implementation Notes</a>
+          <a href="/references.html">References</a>
+        </nav>
+
+        <section class="panel compact">
+          <div class="user-row">
+            <select id="user-select" aria-label="User"></select>
+            <button id="switch-user" title="Switch user">Switch</button>
+          </div>
+          <div class="user-row">
+            <input id="new-user" placeholder="New user" />
+            <button id="create-user" title="Create user">Create</button>
+          </div>
+        </section>
+
+        <section class="filters">
+          <select id="language-filter" aria-label="Language">
+            <option value="">All languages</option>
+            <option value="python">Python</option>
+            <option value="cpp">C++</option>
+          </select>
+          <select id="difficulty-filter" aria-label="Difficulty">
+            <option value="">All difficulties</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </section>
+
+        <p id="task-list-status" class="meta status-line">Loading tasks...</p>
+        <nav id="task-list" class="task-list"></nav>
+        <section class="sidebar-section">
+          <h2>Recommended Next</h2>
+          <p id="recommendation-status" class="meta status-line">Loading recommendations...</p>
+          <div id="recommendation-list" class="task-list"></div>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="task-header">
+          <div>
+            <p id="task-meta" class="meta">Select a task</p>
+            <h2 id="task-title">Choose a practice problem</h2>
+          </div>
+          <div class="actions">
+            <button id="task-tutor" title="Ask tutor for a hint">Ask Tutor</button>
+            <button id="reset-code" title="Reset to starter code">Reset</button>
+            <button id="submit-code" class="primary" title="Run tests">Run</button>
+          </div>
+        </header>
+
+        <section class="prompt-band">
+          <article id="task-prompt"></article>
+          <details>
+            <summary>Visible tests</summary>
+            <pre id="visible-tests"></pre>
+          </details>
+        </section>
+
+        <section class="editor-shell">
+          <div class="editor-toolbar">
+            <span id="entrypoint">solution.py</span>
+            <span id="editor-status">Ready</span>
+          </div>
+          <div class="editor-wrap">
+            <pre id="line-numbers">1</pre>
+            <textarea id="code-editor" spellcheck="false" autocomplete="off"></textarea>
+            <div id="completion-box" class="completion-box hidden"></div>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="output-panel">
+            <div class="panel-heading">
+              <h3>Result</h3>
+              <span id="run-summary" class="state-pill neutral">Idle</span>
+            </div>
+            <pre id="run-output">No submission yet.</pre>
+          </article>
+          <article class="progress-panel">
+            <div class="panel-heading">
+              <h3>Progress</h3>
+              <span id="progress-status" class="state-pill neutral">Loading</span>
+            </div>
+            <div id="progress"></div>
+            <h3>Syntax Library</h3>
+            <div id="syntax-library"></div>
+          </article>
+        </section>
+      </section>
+    </main>
+    <section id="task-tutor-panel" class="modal-backdrop hidden" aria-live="polite">
+      <div class="modal-panel tutor-lab">
+        <div class="tutor-header">
+          <div>
+            <p id="task-tutor-meta" class="meta">Problem tutor</p>
+            <h2 id="task-tutor-title">Ask for a Hint</h2>
+          </div>
+          <button id="task-tutor-close" type="button">Close</button>
+        </div>
+        <p class="tutor-help">
+          The tutor should help with syntax, concepts, debugging strategy, and algorithms without giving the exact solution.
+        </p>
+        <div class="tutor-settings">
+          <label>
+            Provider
+            <select id="task-tutor-provider">
+              <option value="local">Local OpenAI-compatible</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          </label>
+          <label>
+            Model
+            <input id="task-tutor-model" placeholder="model name" />
+          </label>
+          <label>
+            Local endpoint
+            <input id="task-tutor-endpoint" placeholder="http://localhost:11434/v1/chat/completions" />
+          </label>
+          <label>
+            OpenRouter model
+            <input id="task-tutor-openrouter-model" placeholder="provider/model-name" />
+          </label>
+        </div>
+        <textarea id="task-tutor-question" spellcheck="false" autocomplete="off"></textarea>
+        <div class="practice-actions">
+          <button id="task-tutor-ask" class="primary" type="button">Ask</button>
+          <button id="task-tutor-clear" type="button">Clear Prompt</button>
+        </div>
+        <pre id="task-tutor-answer">Open a task and ask for a hint.</pre>
+      </div>
+    </section>
+    <script src="/app.js"></script>
+  </body>
+</html>

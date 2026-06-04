@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LTWYL References</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="doc-body">
+    <main class="doc-page">
+      <nav class="doc-topbar">
+        <a href="/">Practice</a>
+        <a href="/readme.html">Readme</a>
+        <a href="/syntax.html">Syntax Trees</a>
+        <a href="/tutor-setup.html">Tutor Setup</a>
+        <a href="/implementation.html">Implementation Notes</a>
+      </nav>
+
+      <header class="doc-hero">
+        <div class="doc-brand">
+          <span class="logo-mark" aria-hidden="true"><span>LT</span></span>
+          <div>
+            <p class="meta">LTWYL</p>
+            <h1>References And Data Sources</h1>
+            <p class="tagline">Learn the way you like.</p>
+          </div>
+        </div>
+        <p>
+          This page separates what the current app actually uses from datasets and algorithms we
+          researched as future import/model candidates.
+        </p>
+      </header>
+
+      <section class="doc-section">
+        <h2>Currently Used In The App</h2>
+        <table>
+          <thead>
+            <tr><th>Item</th><th>How it is used</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>LTWYL authored JSON tasks</td>
+              <td>The five seed tasks under <code>tasks/</code>, kept as development fixtures.</td>
+              <td>Available only when <code>LTWYL_INCLUDE_AUTHORED_TASKS=1</code></td>
+            </tr>
+            <tr>
+              <td>LTWYL deterministic template library</td>
+              <td>Can generate local Python/C++ template variants with difficulty levels 1-10 for infrastructure testing.</td>
+              <td>Available only when <code>LTWYL_INCLUDE_BUILTIN_LIBRARY=1</code></td>
+            </tr>
+            <tr>
+              <td>Exercism Python practice exercises</td>
+              <td>Downloaded from the Exercism Python track and normalized into runtime Python tasks using source difficulty labels.</td>
+              <td>Implemented when datasets are present locally</td>
+            </tr>
+            <tr>
+              <td>MBPP full JSONL</td>
+              <td>Downloaded and normalized into runtime Python tasks with inferred difficulty labels.</td>
+              <td>Implemented when datasets are present locally</td>
+            </tr>
+            <tr>
+              <td>Hybrid static difficulty heuristic</td>
+              <td>Uses task metadata and simple static features to produce versioned difficulty estimates.</td>
+              <td>Implemented</td>
+            </tr>
+            <tr>
+              <td>Weighted mastery model</td>
+              <td>Updates concept mastery from pass/fail outcomes.</td>
+              <td>Implemented</td>
+            </tr>
+            <tr>
+              <td>Weak-skill-gain recommendation</td>
+              <td>Ranks unseen tasks by weak skills, syntax gain, difficulty match, and variety.</td>
+              <td>Implemented</td>
+            </tr>
+            <tr>
+              <td>Python AST and C++ token syntax analysis</td>
+              <td>Records syntax observed in submissions for the review library.</td>
+              <td>Implemented</td>
+            </tr>
+            <tr>
+              <td>Authored Python/C++ syntax tutorials</td>
+              <td>Served from <code>web/syntax-tutorials.js</code> and rendered on <code>/syntax.html</code>.</td>
+              <td>Implemented as static local content</td>
+            </tr>
+            <tr>
+              <td>Syntax tutor prompt builder</td>
+              <td>Builds editable tutor prompts from syntax-card content and sends them to a selected local/OpenRouter model.</td>
+              <td>Implemented</td>
+            </tr>
+            <tr>
+              <td>Local model scanning</td>
+              <td>Checks common local OpenAI-compatible <code>/v1/models</code> endpoints and lists available model ids.</td>
+              <td>Implemented</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Dataset References For Future Importers</h2>
+        <p>
+          These sources have now been downloaded under <code>datasets/raw/</code> and extracted under
+          <code>datasets/extracted/</code> where applicable. They are not yet normalized into LTWYL
+          tasks. The next step is to build importers that preserve source, license, original id,
+          difficulty, and citation metadata.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Source</th><th>Downloaded material</th><th>Difficulty labels</th><th>Link</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Exercism problem specifications and tracks</td>
+              <td>Problem specs plus Python and C++ track archives. Observed counts: Python 140 practice + 21 concept exercises; C++ 86 practice + 15 concept exercises; 151 shared exercise specs. Python practice is normalized into runtime tasks; C++ awaits a dedicated runner adapter.</td>
+              <td>Python and C++ practice exercises include difficulty values in each track <code>config.json</code>.</td>
+              <td><a href="https://github.com/exercism/problem-specifications">problem-specifications</a>, <a href="https://exercism.org/docs/using/licenses">licenses</a></td>
+            </tr>
+            <tr>
+              <td>MBPP</td>
+              <td>Downloaded full <code>mbpp.jsonl</code> with 974 records and <code>sanitized-mbpp.json</code> with 427 records.</td>
+              <td>No native 1-10 labels; difficulty must be inferred or learned.</td>
+              <td><a href="https://huggingface.co/datasets/google-research-datasets/mbpp">Hugging Face dataset</a></td>
+            </tr>
+            <tr>
+              <td>APPS</td>
+              <td>Not downloaded yet.</td>
+              <td>Broad buckets such as introductory/interview/competition; best treated as advanced/filtered material.</td>
+              <td><a href="https://arxiv.org/abs/2105.09938">paper</a>, <a href="https://ukgovernmentbeis.github.io/inspect_evals/evals/coding/apps/">Inspect eval docs</a></td>
+            </tr>
+            <tr>
+              <td>Project CodeNet</td>
+              <td>Not downloaded yet.</td>
+              <td>Rich metadata, but conversion and source review are heavier than Exercism/MBPP.</td>
+              <td><a href="https://github.com/IBM/Project_CodeNet">GitHub</a></td>
+            </tr>
+            <tr>
+              <td>Python Programming Puzzles</td>
+              <td>Not downloaded yet.</td>
+              <td>Puzzle difficulty is not a beginner curriculum scale.</td>
+              <td><a href="https://github.com/microsoft/PythonProgrammingPuzzles">GitHub</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Algorithm References</h2>
+        <table>
+          <thead>
+            <tr><th>Algorithm family</th><th>Use in LTWYL</th><th>Reference</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Static feature difficulty estimation</td>
+              <td>Implemented as <code>hybrid_static_v1</code>; future versions can train from labeled source data.</td>
+              <td>Current app implementation in <code>ltwyl/learning_models/difficulty.py</code></td>
+            </tr>
+            <tr>
+              <td>Elo-style adaptive difficulty</td>
+              <td>Not implemented yet; planned for calibrating task/user ratings from outcomes.</td>
+              <td><a href="https://www.fi.muni.cz/~xpelanek/publications/CAE-elo.pdf">Pelanek, Applications of the Elo rating system in adaptive educational systems</a></td>
+            </tr>
+            <tr>
+              <td>Bayesian Knowledge Tracing</td>
+              <td>Not implemented yet; planned as a richer concept mastery model.</td>
+              <td><a href="https://github.com/CAHLR/OATutor">OATutor</a>, <a href="https://github.com/CAHLR/pyBKT">pyBKT</a></td>
+            </tr>
+            <tr>
+              <td>Item Response Theory</td>
+              <td>Not implemented yet; useful later if many users/outcomes are available for global calibration.</td>
+              <td><a href="https://www.dfki.de/en/web/research/projects-and-publications/publication/13313">IRT-based task recommendation reference</a></td>
+            </tr>
+            <tr>
+              <td>LLM/AI task generation</td>
+              <td>Not implemented yet; future AI tasks should pass the same validation pipeline as imported tasks.</td>
+              <td><a href="https://rptel.apsce.net/index.php/RPTEL/article/view/2026-21025">ExGen</a>, <a href="https://arxiv.org/abs/2503.11704">Tutor Kai</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Local Tutor And Model Server References</h2>
+        <table>
+          <thead>
+            <tr><th>Tool/API</th><th>Use in LTWYL</th><th>Reference</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>OpenAI-compatible chat completions</td>
+              <td>The tutor backend sends local/OpenRouter requests using the <code>/v1/chat/completions</code> message shape.</td>
+              <td>Used as a compatibility target; exact provider behavior depends on the selected server.</td>
+            </tr>
+            <tr>
+              <td>Ollama</td>
+              <td>Suggested local model server. Scan Models checks its common <code>localhost:11434</code> OpenAI-compatible endpoint.</td>
+              <td><a href="https://docs.ollama.com/openai">Ollama OpenAI compatibility</a></td>
+            </tr>
+            <tr>
+              <td>LM Studio</td>
+              <td>Suggested desktop local model server. Scan Models checks common <code>localhost:1234</code> endpoints.</td>
+              <td><a href="https://www.lmstudio.ai/docs/advanced/tool-use">LM Studio local REST API notes</a></td>
+            </tr>
+            <tr>
+              <td>LocalAI</td>
+              <td>Suggested self-hosted OpenAI-compatible option for users who want a server-style local deployment.</td>
+              <td><a href="https://localai.io/docs/overview/index.print">LocalAI overview</a></td>
+            </tr>
+            <tr>
+              <td>llama.cpp server</td>
+              <td>Suggested lower-level local inference option for GGUF and manual server workflows.</td>
+              <td><a href="https://www.mintlify.com/ggml-org/llama.cpp/inference/server">llama.cpp server docs</a></td>
+            </tr>
+            <tr>
+              <td>OpenRouter</td>
+              <td>Hosted fallback provider. The app stores its key locally in <code>.ltwyl/tutor_settings.json</code> when configured in-app.</td>
+              <td><a href="https://openrouter.ai/docs">OpenRouter documentation</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Attribution Policy For Future Imports</h2>
+        <ul>
+          <li>Do not import problem text/tests unless the license allows it.</li>
+          <li>Store source name, URL, license, original id, and adapted/original status on every task.</li>
+          <li>Prefer permissive/open sources and local generated tasks for the default offline library.</li>
+          <li>Run imported tasks through normalization, validation, difficulty tagging, and attribution checks before showing them.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

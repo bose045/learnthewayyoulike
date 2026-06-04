@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LTWYL Readme</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="doc-body">
+    <main class="doc-page">
+      <nav class="doc-topbar" aria-label="Navigation">
+        <a href="/">Practice</a>
+        <a href="/syntax.html">Syntax Trees</a>
+        <a href="/tutor-setup.html">Tutor Setup</a>
+        <a href="/implementation.html">Implementation Notes</a>
+        <a href="/references.html">References</a>
+      </nav>
+
+      <header class="doc-hero">
+        <div class="doc-brand">
+          <span class="logo-mark" aria-hidden="true"><span>LT</span></span>
+          <div>
+            <p class="meta">LTWYL</p>
+            <h1>Readme</h1>
+            <p class="tagline">Learn the way you like.</p>
+          </div>
+        </div>
+        <p>
+          LTWYL is a local-first self-learning system. It starts with coding practice, but the
+          long-term motive is broader: help a learner study by doing, get adaptive guidance, review
+          what they used, and ask an AI tutor for help without giving up control of their own path.
+        </p>
+      </header>
+
+      <section class="doc-section">
+        <h2>Why This Exists</h2>
+        <p>
+          Most practice apps either show a fixed list of problems or optimize for competitive
+          ranking. LTWYL is meant to be more personal: it watches what concepts you use, what you
+          pass or miss, and what level feels useful next. The goal is to recommend the next useful
+          challenge, not the next random challenge.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Current Problem Library</h2>
+        <p>
+          With the current local datasets enabled, the server loads <strong>1,114 Python problems</strong>:
+          <strong>974 MBPP</strong> tasks and <strong>140 Exercism Python</strong> tasks. The current
+          split is <strong>247 visible diagnostic candidates</strong> and <strong>867 hidden library
+          tasks</strong> that the recommender can use later.
+        </p>
+        <p>
+          Counts can change when you add datasets, enable authored seed tasks, or enable the
+          disabled template fixture library. Check your current machine with:
+        </p>
+        <pre>python -m ltwyl.cli library stats</pre>
+      </section>
+
+      <section class="doc-section">
+        <h2>Add Your Own Problem Set</h2>
+        <p>
+          The simplest path is to add JSON task files under <code>tasks/</code>, or point the app to
+          another task folder with <code>LTWYL_TASKS_DIR</code>. Each task should include an id, title,
+          language, prompt, starter code, visible tests, hidden tests, concepts, and source metadata.
+        </p>
+        <pre>{
+  "id": "python.custom.sum_numbers",
+  "title": "Sum Numbers",
+  "language": "python",
+  "difficulty": "easy",
+  "difficulty_level": 2,
+  "concepts": ["functions", "lists", "aggregation"],
+  "prompt": "Implement sum_numbers(values).",
+  "entrypoint": "solution.py",
+  "starter_code": "def sum_numbers(values):\n    pass\n",
+  "visible_tests": ["from solution import sum_numbers\n\ndef test_visible():\n    assert sum_numbers([1, 2, 3]) == 6"],
+  "hidden_tests": ["from solution import sum_numbers\n\ndef test_empty():\n    assert sum_numbers([]) == 0"],
+  "source": {"name": "my_problem_set", "license": "private"}
+}</pre>
+        <p>
+          To use a separate folder:
+        </p>
+        <pre>$env:LTWYL_TASKS_DIR = "C:\my-ltwyl-tasks"
+python -m ltwyl.cli serve --open</pre>
+        <p>
+          Larger imports should eventually use a <code>ContentImporter</code> and
+          <code>TaskNormalizer</code>, so source-specific quirks stay out of the runner and
+          recommender.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Evaluation And Recommendations</h2>
+        <p>
+          When you run code, LTWYL executes it in Docker with visible and hidden tests. Python uses
+          a pytest-style assert harness; C++ uses <code>g++</code> and assert-based harnesses. The
+          result is stored in SQLite with pass/fail status, timing, output, and user/task metadata.
+        </p>
+        <p>
+          After each attempt, the app updates topic mastery, records syntax observed in your code,
+          and asks the recommendation policy to rank useful next tasks. The current recommender is a
+          transparent heuristic: it favors weak concepts, new syntax practice, suitable difficulty,
+          and fresh tasks. The implementation details page explains the current models:
+          <a href="/implementation.html">Implementation Notes</a>.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Install And Run</h2>
+        <p>
+          Requirements are the same on Windows, macOS, and Linux: Python 3.10 or newer and Docker
+          Desktop or Docker Engine. Run from the project folder:
+        </p>
+        <pre>python -m ltwyl.cli serve --open</pre>
+        <p>
+          Windows PowerShell:
+        </p>
+        <pre>cd C:\Users\boseb\OneDrive\Documents\LocalCodeGym
+python -m ltwyl.cli serve --open</pre>
+        <p>
+          macOS or Linux shell:
+        </p>
+        <pre>cd /path/to/LocalCodeGym
+python3 -m ltwyl.cli serve --open</pre>
+        <p>
+          Optional editable install:
+        </p>
+        <pre>python -m pip install -e .
+ltwyl serve --open</pre>
+        <p>
+          Runtime data lives in <code>.ltwyl/</code> by default. Move it with
+          <code>LTWYL_DATA_DIR</code> or set a specific database path with <code>LTWYL_DB</code>.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>LLM Tutor Setup</h2>
+        <p>
+          The tutor is local-first. You can connect a local OpenAI-compatible endpoint such as
+          Ollama, LM Studio, LocalAI, or llama.cpp server. You can also use OpenRouter by saving an
+          API key locally on this machine. Tutor calls go through the Python backend, not directly
+          from the browser.
+        </p>
+        <p>
+          Open the setup guide for exact endpoint examples, model scanning behavior, and
+          troubleshooting:
+        </p>
+        <p><a href="/tutor-setup.html">Tutor Setup</a></p>
+      </section>
+    </main>
+  </body>
+</html>

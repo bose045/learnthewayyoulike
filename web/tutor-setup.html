@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tutor Setup - LTWYL</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="doc-body">
+    <main class="doc-page">
+      <nav class="doc-topbar" aria-label="Navigation">
+        <a href="/">Practice</a>
+        <a href="/readme.html">Readme</a>
+        <a href="/syntax.html">Syntax Trees</a>
+        <a href="/implementation.html">Implementation Notes</a>
+        <a href="/references.html">References</a>
+      </nav>
+
+      <header class="doc-hero">
+        <div class="doc-brand">
+          <span class="logo-mark" aria-hidden="true"><span>LT</span></span>
+          <div>
+            <p class="meta">LTWYL</p>
+            <h1>Tutor Setup</h1>
+            <p class="tagline">Learn the way you like.</p>
+          </div>
+        </div>
+        <p>
+          The syntax tutor sends an editable prompt to a local OpenAI-compatible model server or OpenRouter.
+          LTWYL sends tutor requests from the Python backend, not directly from the browser.
+        </p>
+      </header>
+
+      <section class="doc-section">
+        <h2>What Scan Models Does</h2>
+        <p>
+          Scan Models checks whether common local model servers are already running on your machine. It sends a
+          lightweight HTTP request to each server's <code>/v1/models</code> endpoint and lists the model ids that
+          respond.
+        </p>
+        <pre>http://localhost:11434/v1/models
+http://127.0.0.1:11434/v1/models
+http://localhost:1234/v1/models
+http://127.0.0.1:1234/v1/models
+http://localhost:8000/v1/models
+http://127.0.0.1:8000/v1/models
+http://localhost:5000/v1/models
+http://127.0.0.1:5000/v1/models</pre>
+        <p>
+          It does not download models, install software, scan the internet, or inspect your files. If it finds a
+          model, click the model pill to fill the provider, endpoint, and model fields, then click Save Settings.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Recommended Paths</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Path</th>
+              <th>Best For</th>
+              <th>Endpoint</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ollama</td>
+              <td>Simple local server, command-line workflow, easy model pulling.</td>
+              <td><code>http://localhost:11434/v1/chat/completions</code></td>
+            </tr>
+            <tr>
+              <td>LM Studio</td>
+              <td>Desktop GUI, model browser, local server controls.</td>
+              <td><code>http://localhost:1234/v1/chat/completions</code></td>
+            </tr>
+            <tr>
+              <td>LocalAI</td>
+              <td>Self-hosted OpenAI-compatible server with broader deployment options.</td>
+              <td>Depends on your LocalAI server port</td>
+            </tr>
+            <tr>
+              <td>llama.cpp / llama-server</td>
+              <td>Lower-level local inference, GGUF workflows, manual control.</td>
+              <td>Depends on your llama-server port</td>
+            </tr>
+            <tr>
+              <td>OpenRouter</td>
+              <td>Hosted model gateway when you do not want to run a model locally.</td>
+              <td><code>https://openrouter.ai/api/v1/chat/completions</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="doc-section">
+        <h2>Ollama</h2>
+        <p>
+          Ollama documents OpenAI compatibility for endpoints such as <code>/v1/chat/completions</code>. A common
+          default local base is <code>http://localhost:11434/v1</code>.
+        </p>
+        <pre>ollama pull llama3.2
+ollama serve
+
+LTWYL endpoint:
+http://localhost:11434/v1/chat/completions
+
+Then click:
+Syntax Trees -> Ask Tutor -> Scan Models</pre>
+        <p>
+          If Scan Models finds the model, click it and Save Settings. If it does not, confirm Ollama is running and
+          that the model appears in Ollama.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>LM Studio</h2>
+        <p>
+          LM Studio provides a local OpenAI-compatible server. Its common default port is <code>1234</code>, though
+          you can change it inside the app.
+        </p>
+        <pre>1. Open LM Studio.
+2. Download or select a local chat model.
+3. Start the local server.
+4. Use endpoint:
+   http://localhost:1234/v1/chat/completions
+5. Click Scan Models in LTWYL.</pre>
+      </section>
+
+      <section class="doc-section">
+        <h2>OpenRouter</h2>
+        <p>
+          OpenRouter is not local, but it is useful as a hosted fallback. In-app settings save the key locally in
+          <code>.ltwyl/tutor_settings.json</code>, which is ignored by git.
+        </p>
+        <pre>Provider: OpenRouter
+API key: paste your OpenRouter key
+Model: paste a current model id from OpenRouter
+Click: Save Settings</pre>
+        <p>
+          Model availability and free tiers can change. Use the current model id shown by OpenRouter rather than
+          hardcoding an old recommendation.
+        </p>
+      </section>
+
+      <section class="doc-section">
+        <h2>Troubleshooting</h2>
+        <ul>
+          <li>If Scan Models finds nothing, start your local model server first.</li>
+          <li>If a model is listed but Ask fails, verify the selected endpoint ends with <code>/v1/chat/completions</code>.</li>
+          <li>If the browser shows old controls, hard refresh <code>/syntax.html</code>.</li>
+          <li>If backend routes are missing, restart the ltwyl server.</li>
+          <li>If OpenRouter fails, check that the saved API key and model id are current.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section">
+        <h2>References</h2>
+        <ul>
+          <li><a href="https://docs.ollama.com/openai">Ollama OpenAI compatibility</a></li>
+          <li><a href="https://www.lmstudio.ai/docs/advanced/tool-use">LM Studio local REST API notes</a></li>
+          <li><a href="https://localai.io/docs/overview/index.print">LocalAI overview</a></li>
+          <li><a href="https://www.mintlify.com/ggml-org/llama.cpp/inference/server">llama.cpp server docs</a></li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

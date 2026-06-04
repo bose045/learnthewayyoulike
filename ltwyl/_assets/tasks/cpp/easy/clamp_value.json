@@ -1,0 +1,22 @@
+{
+  "id": "cpp.easy.clamp_value",
+  "title": "Clamp a Value",
+  "language": "cpp",
+  "difficulty": "easy",
+  "topics": ["functions", "conditionals", "numbers"],
+  "track": "general",
+  "prompt": "Implement clamp_value(value, low, high). Return low when value is below low, high when value is above high, otherwise return value.",
+  "entrypoint": "solution.cpp",
+  "starter_code": "int clamp_value(int value, int low, int high) {\n    return value;\n}\n",
+  "visible_tests": [
+    "#include <cassert>\n\nint clamp_value(int value, int low, int high);\n\nint main() {\n    assert(clamp_value(5, 0, 10) == 5);\n    assert(clamp_value(-1, 0, 10) == 0);\n    return 0;\n}"
+  ],
+  "hidden_tests": [
+    "#include <cassert>\n\nint clamp_value(int value, int low, int high);\n\nint main() {\n    assert(clamp_value(99, 0, 10) == 10);\n    assert(clamp_value(7, 7, 7) == 7);\n    assert(clamp_value(-5, -3, 3) == -3);\n    return 0;\n}"
+  ],
+  "unlocks": ["cpp.easy.sum_vector"],
+  "generation_tags": {
+    "concept": "branching",
+    "next_difficulty": "easy"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "python.easy.hello_function",
+  "title": "Return a Greeting",
+  "language": "python",
+  "difficulty": "easy",
+  "topics": ["functions", "strings"],
+  "track": "general",
+  "prompt": "Implement greet(name) so it returns the exact string Hello, <name>!.",
+  "entrypoint": "solution.py",
+  "starter_code": "def greet(name):\n    pass\n",
+  "visible_tests": [
+    "from solution import greet\n\ndef test_greet_visible():\n    assert greet('Ada') == 'Hello, Ada!'"
+  ],
+  "hidden_tests": [
+    "from solution import greet\n\ndef test_greet_empty_name():\n    assert greet('') == 'Hello, !'\n\ndef test_greet_spacing():\n    assert greet('Grace Hopper') == 'Hello, Grace Hopper!'"
+  ],
+  "unlocks": ["python.easy.list_stats"],
+  "generation_tags": {
+    "concept": "pure function",
+    "next_difficulty": "easy"
+  }
+}

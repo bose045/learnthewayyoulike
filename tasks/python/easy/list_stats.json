@@ -1,0 +1,22 @@
+{
+  "id": "python.easy.list_stats",
+  "title": "List Statistics",
+  "language": "python",
+  "difficulty": "easy",
+  "topics": ["lists", "aggregation", "numbers"],
+  "track": "general",
+  "prompt": "Implement stats(values). Return a dictionary with keys count, total, and mean. For an empty list, mean should be 0.",
+  "entrypoint": "solution.py",
+  "starter_code": "def stats(values):\n    pass\n",
+  "visible_tests": [
+    "from solution import stats\n\ndef test_stats_visible():\n    assert stats([1, 2, 3]) == {'count': 3, 'total': 6, 'mean': 2}"
+  ],
+  "hidden_tests": [
+    "from solution import stats\n\ndef test_stats_empty():\n    assert stats([]) == {'count': 0, 'total': 0, 'mean': 0}\n\ndef test_stats_negative_values():\n    assert stats([-2, 2, 4]) == {'count': 3, 'total': 4, 'mean': 4 / 3}"
+  ],
+  "unlocks": ["scientific.easy.moving_average_python"],
+  "generation_tags": {
+    "concept": "summaries",
+    "next_difficulty": "medium"
+  }
+}

@@ -1,0 +1,27 @@
+[project]
+name = "ltwyl"
+version = "0.1.0"
+description = "Local-first adaptive self-learning app with coding practice, browser IDE, and AI tutor support."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "LTWYL" }]
+
+[project.scripts]
+ltwyl = "ltwyl.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["ltwyl*"]
+
+[tool.setuptools.package-data]
+ltwyl = [
+  "_assets/web/*.html",
+  "_assets/web/*.css",
+  "_assets/web/*.js",
+  "_assets/tasks/**/*.json",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,23 @@
+{
+  "id": "scientific.easy.moving_average_python",
+  "title": "Moving Average",
+  "language": "python",
+  "difficulty": "easy",
+  "topics": ["lists", "scientific", "time-series"],
+  "track": "scientific",
+  "prompt": "Implement moving_average(values, window). Return a list of rolling averages using each full window. If window is larger than the data length, return an empty list.",
+  "entrypoint": "solution.py",
+  "starter_code": "def moving_average(values, window):\n    pass\n",
+  "visible_tests": [
+    "from solution import moving_average\n\ndef test_moving_average_visible():\n    assert moving_average([1, 2, 3, 4], 2) == [1.5, 2.5, 3.5]"
+  ],
+  "hidden_tests": [
+    "from solution import moving_average\n\ndef test_moving_average_window_too_large():\n    assert moving_average([10, 20], 3) == []\n\ndef test_moving_average_window_three():\n    assert moving_average([3, 6, 9, 12, 15], 3) == [6, 9, 12]"
+  ],
+  "unlocks": [],
+  "generation_tags": {
+    "concept": "rolling window",
+    "next_difficulty": "medium",
+    "scientific_domain": "time-series"
+  }
+}

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Syntax Trees - LTWYL</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="doc-body">
+    <main class="syntax-page">
+      <nav class="doc-topbar" aria-label="Navigation">
+        <a href="/">Practice</a>
+        <a href="/readme.html">Readme</a>
+        <a href="/tutor-setup.html">Tutor Setup</a>
+        <a href="/implementation.html">Implementation Notes</a>
+        <a href="/references.html">References</a>
+      </nav>
+
+      <header class="doc-hero syntax-hero">
+        <div class="doc-brand">
+          <span class="logo-mark" aria-hidden="true"><span>LT</span></span>
+          <div>
+            <p class="meta">LTWYL</p>
+            <h1>Syntax Trees</h1>
+            <p class="tagline">Learn the way you like.</p>
+          </div>
+        </div>
+        <p>
+          Browse the Python and C++ syntax inventories as teachable concepts. Each topic opens short tutorial
+          pages for the subtopics we can later connect to drills, submissions, mastery scores, and recommendations.
+        </p>
+      </header>
+
+      <section class="syntax-layout">
+        <aside class="syntax-nav" aria-label="Syntax languages and topics">
+          <div class="language-tabs" role="tablist" aria-label="Language">
+            <button id="python-tab" class="active" type="button">Python</button>
+            <button id="cpp-tab" type="button">C++</button>
+          </div>
+          <div id="topic-buttons" class="topic-buttons"></div>
+        </aside>
+
+        <section class="syntax-content">
+          <div class="syntax-content-header">
+            <div>
+              <p id="language-label" class="meta">Python</p>
+              <h2 id="topic-title">Lexical</h2>
+            </div>
+            <p id="topic-summary"></p>
+          </div>
+          <div id="tutorial-list" class="tutorial-list"></div>
+        </section>
+      </section>
+
+      <section id="tutor-lab" class="tutor-lab hidden" aria-live="polite">
+        <div class="tutor-header">
+          <div>
+            <p id="tutor-meta" class="meta">Tutor</p>
+            <h2 id="tutor-title">Ask Tutor</h2>
+          </div>
+          <button id="tutor-close" type="button">Close</button>
+        </div>
+        <p id="tutor-context"></p>
+        <div class="tutor-settings">
+          <label>
+            Provider
+            <select id="tutor-provider">
+              <option value="local">Local OpenAI-compatible</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          </label>
+          <label>
+            Model
+            <input id="tutor-model" placeholder="model name" />
+          </label>
+          <label>
+            Local endpoint
+            <input id="tutor-endpoint" placeholder="http://localhost:11434/v1/chat/completions" />
+          </label>
+          <label>
+            OpenRouter API key
+            <input id="tutor-openrouter-key" type="password" placeholder="stored locally on this machine" />
+          </label>
+          <label>
+            OpenRouter model
+            <input id="tutor-openrouter-model" placeholder="provider/model-name" />
+          </label>
+        </div>
+        <p class="tutor-help">
+          Edit the prefilled prompt, choose a configured provider, then Ask. Local and OpenRouter calls are made from the backend.
+        </p>
+        <textarea id="tutor-question" spellcheck="false" placeholder="Edit the prepared prompt before starting chat. After the first response, use this same box to reply."></textarea>
+        <div class="practice-actions">
+          <button id="tutor-ask" class="primary" type="button">Ask</button>
+          <button id="tutor-clear-prompt" type="button">Clear Prompt</button>
+          <button id="tutor-save-chat" type="button">Save Chat</button>
+          <button id="tutor-save-settings" type="button">Save Settings</button>
+          <button id="tutor-scan-models" type="button">Scan Models</button>
+        </div>
+        <div id="tutor-scan-results" class="scan-results hidden"></div>
+        <pre id="tutor-answer">Choose a syntax card and ask the tutor.</pre>
+      </section>
+
+      <section id="practice-lab" class="practice-lab hidden" aria-live="polite">
+        <div>
+          <p id="practice-meta" class="meta">Practice</p>
+          <h2 id="practice-title">Practice a syntax concept</h2>
+          <p id="practice-prompt"></p>
+        </div>
+        <textarea id="practice-editor" spellcheck="false" autocomplete="off"></textarea>
+        <div class="practice-actions">
+          <button id="practice-reset" type="button">Reset</button>
+          <button id="practice-close" type="button">Close</button>
+        </div>
+      </section>
+
+      <section class="tutor-setup">
+        <h2>Tutor Model Setup</h2>
+        <p>
+          The tutor is local-first. Local and OpenRouter modes call the model from the Python backend, so API keys stay out of the browser. For a full walkthrough, open
+          <a href="/tutor-setup.html">Tutor Setup</a>.
+        </p>
+        <div class="setup-grid">
+          <article>
+            <h3>Edit First</h3>
+            <p>The tutor starts with a prefilled prompt based on the syntax card. Edit it, shorten it, or clear it before asking.</p>
+            <pre>1. Open Ask Tutor
+2. Edit the prefilled prompt
+3. Choose Local or OpenRouter
+4. Click Ask</pre>
+          </article>
+          <article>
+            <h3>Local Endpoint</h3>
+            <p>
+              You can set this in the tutor panel and click Save Settings. Scan Models checks common local endpoints
+              such as Ollama on 11434 and LM Studio on 1234.
+            </p>
+            <pre>Ollama default:
+http://localhost:11434/v1/chat/completions
+
+LM Studio common default:
+http://localhost:1234/v1/chat/completions</pre>
+          </article>
+          <article>
+            <h3>OpenRouter</h3>
+            <p>
+              You can set the key/model in the tutor panel and save them locally. The key is written to
+              .ltwyl/tutor_settings.json, which is ignored by git.
+            </p>
+            <pre>Provider: OpenRouter
+Model examples change over time.
+Use the model id shown by OpenRouter.</pre>
+          </article>
+        </div>
+        <p class="meta">
+          Environment variables still work as defaults, but in-app settings override them after saving. Model
+          availability changes over time, so scan local endpoints or choose the current model id from your provider.
+        </p>
+      </section>
+    </main>
+    <script src="/syntax-tutorials.js"></script>
+    <script src="/syntax.js"></script>
+  </body>
+</html>
